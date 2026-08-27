@@ -17,6 +17,12 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static frontend assets
 app.use(express.static(path.join(rootDir, 'public')));
 
+// Serve Tampermonkey Userscript
+app.get('/terraset-bus-autofill.user.js', (req, res) => {
+  res.setHeader('Content-Type', 'text/javascript');
+  res.sendFile(path.join(rootDir, 'terraset-bus-autofill.user.js'));
+});
+
 // Terraset Form Constants
 const TEACHERS_LIST = [
   "Argawanon", "Baginda", "Baluzo", "Bender", "Bordovsky", "Callaghan",

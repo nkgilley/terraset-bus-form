@@ -21,7 +21,10 @@ An automated, mobile-friendly 1-click system to submit the [Terraset Elementary 
    * Automatic reminder every **Monday & Wednesday at 8:00 PM** (configurable).
    * Lock screen notification with action buttons (`[🚌 Both Kids]`, `[👦 Kid 1]`, `[Skip]`) that trigger the submission directly from your notification bar.
    * Sends confirmation push receipts when submission completes.
-5. **Background macOS LaunchAgent (Runs on Boot)**:
+5. **Tampermonkey / Greasemonkey Userscript**:
+   * Direct in-browser autofill widget that pops up right on the FCPS form.
+   * 1-click install from your server or file: `terraset-bus-autofill.user.js`.
+6. **Background macOS LaunchAgent (Runs on Boot)**:
    * Installed as a native macOS background daemon (`~/Library/LaunchAgents/com.terraset.busform.plist`).
    * Automatically starts when you log in and keeps running 24/7.
 

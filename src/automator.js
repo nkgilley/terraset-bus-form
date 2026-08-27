@@ -37,16 +37,10 @@ export async function submitForStudent(student, parent, targetDateInfo, options 
   let context = null;
 
   try {
-    // Launch browser (prefers installed Google Chrome for full Cloudflare Turnstile compatibility)
+    // Launch genuine Google Chrome on macOS
     const launchOptions = {
       headless: headless,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-blink-features=AutomationControlled',
-        '--disable-infobars',
-        '--disable-dev-shm-usage'
-      ]
+      args: ['--disable-blink-features=AutomationControlled']
     };
 
     try {
@@ -55,13 +49,10 @@ export async function submitForStudent(student, parent, targetDateInfo, options 
       browser = await chromium.launch(launchOptions);
     }
 
+    // Use native macOS Chrome headers (no synthetic UA override)
     context = await browser.newContext({
       viewport: { width: 1280, height: 1000 },
       deviceScaleFactor: 1
-    });
-
-    await context.addInitScript(() => {
-      Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
     });
 
     const page = await context.newPage();
