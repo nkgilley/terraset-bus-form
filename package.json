@@ -1,0 +1,17 @@
+{
+  "name": "terraset-bus-form",
+  "version": "1.0.0",
+  "description": "Automated 1-click form submission for Terraset Elementary transportation changes",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "playwright": "1.50.1"
+  }
+}

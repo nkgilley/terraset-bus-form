@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Terraset Bus Form Automation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo-area">
+          <span class="logo-icon">🚌</span>
+          <div>
+            <h1 class="logo-title">Terraset Bus Form</h1>
+            <p class="logo-subtitle">1-Click Transportation Automation</p>
+          </div>
+        </div>
+        <div class="status-badge" id="systemStatusBadge">
+          <span class="status-dot"></span>
+          <span id="systemStatusText">Ready</span>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard">
+          <span class="tab-icon">⚡</span> Dashboard
+        </button>
+        <button class="nav-tab" data-tab="history">
+          <span class="tab-icon">📋</span> History & Receipts
+        </button>
+        <button class="nav-tab" data-tab="settings">
+          <span class="tab-icon">⚙️</span> Settings & Kids
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      
+      <!-- ============================================== -->
+      <!-- TAB 1: DASHBOARD -->
+      <!-- ============================================== -->
+      <section id="tab-dashboard" class="tab-pane active">
+        
+        <!-- TARGET DATE BANNER -->
+        <div class="card date-banner">
+          <div class="date-info">
+            <span class="date-tag">Target School Day</span>
+            <h2 id="nextDateDisplay" class="target-date-heading">Calculating...</h2>
+            <p class="date-hint">Defaults to the next school day. Form requests are sent for Bus return.</p>
+          </div>
+          <button id="toggleCustomDateBtn" class="btn btn-outline-sm">
+            📅 Custom Date
+          </button>
+        </div>
+
+        <!-- CUSTOM DATE PICKER (COLLAPSIBLE) -->
+        <div id="customDateDrawer" class="card custom-drawer hidden">
+          <div class="drawer-header">
+            <h3>Select Custom Date</h3>
+            <button id="resetDateBtn" class="btn-text">Reset to Next School Day</button>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customDatePicker">Submission Date:</label>
+              <input type="date" id="customDatePicker" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <button id="applyDateBtn" class="btn btn-secondary">Apply Date</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIMARY 1-CLICK ACTION (ALL KIDS) -->
+        <div class="card hero-action-card">
+          <div class="hero-action-header">
+            <div class="hero-icon">🚌💨</div>
+            <div>
+              <h2 class="hero-title">Submit for All Kids</h2>
+              <p id="allKidsSubtext" class="hero-subtitle">Loading student profiles...</p>
+            </div>
+          </div>
+          <button id="submitAllBtn" class="btn btn-primary btn-hero">
+            <span class="btn-text-main">Mark as Bus Riders for <span class="target-date-inline">Tomorrow</span></span>
+            <span class="btn-subtext">Automates live submission for all registered children</span>
+          </button>
+          <div class="dry-run-action-row">
+            <button id="dryRunAllBtn" class="btn btn-outline-purple">
+              🧪 Test Run (Fill & Verify Cloudflare — Do Not Submit)
+            </button>
+          </div>
+        </div>
+
+        <!-- INDIVIDUAL KID CARDS -->
+        <div class="section-title-group">
+          <h3>Or Submit Individually</h3>
+        </div>
+        
+        <div id="individualKidsGrid" class="kids-grid">
+          <!-- Populated by JS -->
+          <div class="skeleton-card">Loading kids...</div>
+        </div>
+
+        <!-- LIVE SUBMISSION STATUS (WHEN ACTIVE) -->
+        <div id="submissionProgressCard" class="card progress-card hidden">
+          <div class="progress-header">
+            <div class="spinner"></div>
+            <div>
+              <h3 id="progressTitle">Submitting Form...</h3>
+              <p id="progressDetail" class="progress-detail">Connecting to Terraset website & passing Turnstile verification...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LATEST RESULT CARD -->
+        <div id="latestResultCard" class="card result-card hidden">
+          <div class="result-header">
+            <span id="resultIcon" class="result-icon">✅</span>
+            <div>
+              <h3 id="resultTitle">Submission Complete!</h3>
+              <p id="resultSummary" class="result-summary"></p>
+            </div>
+          </div>
+          <div id="resultReceiptsGrid" class="receipts-mini-grid"></div>
+        </div>
+
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 2: HISTORY & RECEIPTS -->
+      <!-- ============================================== -->
+      <section id="tab-history" class="tab-pane">
+        <div class="card">
+          <div class="section-header-flex">
+            <div>
+              <h2>Submission History</h2>
+              <p class="text-muted">Past form submissions and confirmation screenshot receipts.</p>
+            </div>
+            <button id="refreshHistoryBtn" class="btn btn-outline-sm">🔄 Refresh</button>
+          </div>
+
+          <div id="historyList" class="history-list">
+            <!-- Populated by JS -->
+            <p class="empty-state">No submissions recorded yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 3: SETTINGS & PROFILES -->
+      <!-- ============================================== -->
+      <section id="tab-settings" class="tab-pane">
+        
+        <!-- PARENT INFO CARD -->
+        <div class="card">
+          <div class="card-header">
+            <h2>👨‍👩‍👧 Parent / Guardian Details</h2>
+            <p class="text-muted">Contact information entered into the Terraset form.</p>
+          </div>
+          <form id="parentConfigForm" class="settings-form">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="parentFirstName">First Name</label>
+                <input type="text" id="parentFirstName" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="parentLastName">Last Name</label>
+                <input type="text" id="parentLastName" class="form-input" required>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="parentPhone">Phone Number</label>
+                <input type="tel" id="parentPhone" class="form-input" required placeholder="e.g. 555-123-4567">
+              </div>
+              <div class="form-group">
+                <label for="parentEmail">Email Address</label>
+                <input type="email" id="parentEmail" class="form-input" required placeholder="parent@example.com">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- STUDENTS CONFIG CARD -->
+        <div class="card">
+          <div class="section-header-flex">
+            <div>
+              <h2>🎒 Student Profiles</h2>
+              <p class="text-muted">Configure each child attending Terraset.</p>
+            </div>
+            <button id="addStudentBtn" class="btn btn-secondary btn-sm">+ Add Child</button>
+          </div>
+
+          <div id="studentsConfigList" class="students-config-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- JOIN & NOTIFICATIONS CARD -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📱 Join Notifications (joaoapps)</h2>
+            <p class="text-muted">Receive interactive push notifications on Mon & Wed nights asking if the kids ride the bus.</p>
+          </div>
+          
+          <form id="joinConfigForm" class="settings-form">
+            <div class="form-checkbox-row">
+              <label class="switch">
+                <input type="checkbox" id="joinEnabled">
+                <span class="slider round"></span>
+              </label>
+              <label for="joinEnabled" class="checkbox-label"><strong>Enable Join Push Notifications</strong></label>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="joinApiKey">Join API Key</label>
+                <input type="password" id="joinApiKey" class="form-input" placeholder="Get from joinjoaomgc.appspot.com">
+                <small class="hint-text">Found on your <a href="https://joinjoaomgc.appspot.com" target="_blank" rel="noopener">Join Web Console</a></small>
+              </div>
+              <div class="form-group">
+                <label for="joinDeviceId">Device ID or Name</label>
+                <input type="text" id="joinDeviceId" class="form-input" placeholder="e.g. phone or leave blank for all">
+                <small class="hint-text">Leave blank to notify all devices</small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="serverAppUrl">Server Public / LAN URL (for notification buttons)</label>
+              <input type="text" id="serverAppUrl" class="form-input" placeholder="e.g. http://192.168.1.50:3000 or Tailscale URL">
+              <small class="hint-text">Your phone uses this URL to trigger submissions when tapping notification buttons.</small>
+            </div>
+
+            <div class="btn-actions-row">
+              <button type="button" id="testJoinBtn" class="btn btn-outline-sm">🧪 Test Join Push</button>
+              <button type="button" id="testReminderBtn" class="btn btn-outline-sm">🔔 Send Test Reminder Now</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SCHEDULE CONFIG CARD -->
+        <div class="card">
+          <div class="card-header">
+            <h2>⏰ Automated Reminder Schedule</h2>
+            <p class="text-muted">Configures the recurring cron job.</p>
+          </div>
+          <form id="scheduleConfigForm" class="settings-form">
+            <div class="form-checkbox-row">
+              <label class="switch">
+                <input type="checkbox" id="scheduleEnabled">
+                <span class="slider round"></span>
+              </label>
+              <label for="scheduleEnabled" class="checkbox-label"><strong>Enable Mon/Wed Evening Reminders</strong> (8:00 PM)</label>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="cronExpression">Cron Expression</label>
+                <input type="text" id="cronExpression" class="form-input" value="0 20 * * 1,3">
+                <small class="hint-text">Default: <code>0 20 * * 1,3</code> (Mon & Wed at 8:00 PM)</small>
+              </div>
+              <div class="form-group">
+                <label for="cronTimezone">Timezone</label>
+                <input type="text" id="cronTimezone" class="form-input" value="America/New_York">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- SAVE ALL SETTINGS BUTTON -->
+        <div class="save-settings-bar">
+          <button id="saveAllSettingsBtn" class="btn btn-primary btn-lg">💾 Save All Settings</button>
+          <span id="saveStatusText" class="save-status-text"></span>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- SCREENSHOT MODAL -->
+    <div id="screenshotModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modalTitle">Submission Receipt</h3>
+          <button id="closeModalBtn" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <img id="modalScreenshotImg" src="" alt="Receipt Screenshot" class="receipt-full-img">
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
