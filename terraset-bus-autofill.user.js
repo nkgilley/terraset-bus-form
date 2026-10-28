@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Terraset Bus Form 1-Click Autofill
 // @namespace    https://github.com/nkgilley/terraset-bus-form
-// @version      1.0.0
+// @version      1.0.1
 // @description  1-Click autofill and submission helper for Terraset Elementary Change in Dismissal/Transportation form.
 // @author       Nolan Gilley & Antigravity (Google Gemini)
 // @match        https://terrasetes.fcps.edu/resources/change-dismissaltransportation*
@@ -35,7 +35,7 @@
         firstName: 'Forest',
         lastName: 'Gilley',
         gradeLevel: 'Kindergarten',
-        teacher: 'Bender',
+        teacher: 'Jamborsky',
         normalRoutine: 'Walk/Bike',
         busNumber: '7'
       }
